@@ -47,6 +47,16 @@ describe("horizonConfigFromEnv", () => {
         expect(cfg.enhancedFactsSchema).toBe("myfacts");
     });
 
+    it("omits the embedder when deployment supplies the unset URL placeholder", () => {
+        const cfg = horizonConfigFromEnv({
+            HORIZON_DATABASE_URL: "postgres://h/facts",
+            HORIZON_EMBED_URL: "__PS_UNSET__",
+            HORIZON_EMBED_MODEL: "text-embedding-3-small",
+            HORIZON_EMBED_DIM: "1536",
+        });
+        expect(cfg).toEqual({ enhancedFactsDatabaseUrl: "postgres://h/facts" });
+    });
+
     it("wires the embedder only when url+model+dim are all present", () => {
         const base = { HORIZON_DATABASE_URL: "postgres://h/facts" };
 

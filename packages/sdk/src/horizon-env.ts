@@ -68,7 +68,7 @@ function embedFromEnv(env: Record<string, string | undefined>): EmbeddingEndpoin
     const dim = Number.parseInt(env.HORIZON_EMBED_DIM ?? "", 10);
     // The embedder needs all three of url/model/dim. Anything missing ⇒ omit it
     // (search degrades to lexical-only) rather than crashing the worker.
-    if (!url || !model || !Number.isFinite(dim) || dim <= 0) return undefined;
+    if (!url || url === "__PS_UNSET__" || !model || !Number.isFinite(dim) || dim <= 0) return undefined;
 
     const embed: EmbeddingEndpointConfig = { url, model, dim };
 

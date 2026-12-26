@@ -99,6 +99,32 @@ describe("storage config resolver", () => {
         expect(storage.duroxide.aadDbUser).toBe("uami-display-name");
     });
 
+    it("omits the Horizon embedding endpoint when its URL is a deployment placeholder", () => {
+        const env = {
+            HORIZON_DATABASE_URL: "postgresql://hdb.example.test/facts",
+            HORIZON_EMBED_URL: " __PS_UNSET__ ",
+            HORIZON_EMBED_MODEL: "text-embedding-3-small",
+            HORIZON_EMBED_DIM: "1536",
+        };
+        const { runtime } = resolveStorageConfig({ env, options: { store: STORE } });
+        expect(runtime.factStoreUrl).toBe(env.HORIZON_DATABASE_URL);
+        expect(runtime.embedding).toBeUndefined();
+    });
+
+    it("falls back to the Horizon endpoint when the preferred URL is unset", () => {
+        const env = {
+            HORIZON_DATABASE_URL: "postgresql://hdb.example.test/facts",
+            PILOTSWARM_EMBED_URL: "__PS_UNSET__",
+            PILOTSWARM_EMBED_MODEL: "preferred",
+            PILOTSWARM_EMBED_DIM: "1024",
+            HORIZON_EMBED_URL: "https://example.test/embeddings",
+            HORIZON_EMBED_MODEL: "legacy",
+            HORIZON_EMBED_DIM: "1536",
+        };
+        const { runtime } = resolveStorageConfig({ env, options: { store: STORE } });
+        expect(runtime.embedding).toEqual({ url: env.HORIZON_EMBED_URL, model: "legacy", dim: 1536 });
+    });
+
     it("maps legacy HORIZON_* env aliases when no new provider id is set", () => {
         const storage = resolveStorageConfig({
             env: {

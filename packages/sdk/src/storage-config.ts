@@ -102,7 +102,8 @@ function embeddingFromEnv(env: Record<string, string | undefined>, prefix: "PILO
     const model = trimmed(env[`${stem}_MODEL`]);
     const dimRaw = trimmed(env[`${stem}_DIM`]);
     const dim = Number.parseInt(dimRaw ?? "", 10);
-    if (!url || !model || !Number.isFinite(dim) || dim <= 0) return undefined;
+    // composeDerivedEnv supplies this placeholder when no endpoint is configured.
+    if (!url || url === "__PS_UNSET__" || !model || !Number.isFinite(dim) || dim <= 0) return undefined;
 
     const embedding: EmbeddingEndpointConfig = { url, model, dim };
     const apiKey = trimmed(env[`${stem}_API_KEY`]);
